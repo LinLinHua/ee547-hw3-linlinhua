@@ -1,0 +1,41 @@
+# (Part D: Docker Setup)
+
+services:
+  # The PostgreSQL database service
+  db:
+    image: postgres:15-alpine
+    environment:
+      # (Part D) Set credentials as specified
+      POSTGRES_DB: transit
+      POSTGRES_USER: transit
+      POSTGRES_PASSWORD: transit123
+    ports:
+      - "5432:5432" # Connect from your local machine
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # (Part D) The Adminer web UI
+  adminer:
+    image: adminer:latest
+    ports:
+      - "8080:8080" # Access at http://localhost:8080
+    depends_on:
+      - db # Wait for db to be healthy
+
+  # (Part D) The Python application service
+  # This defines the 'app' service that run.sh/test.sh calls.
+  app:
+    # (Part D) Tells Docker to build this service
+    # from the Dockerfile in the current directory ('.')
+    build: .
+    # (Part E) This service depends on the 'db' service
+    # so it won't start until the database is ready.
+    depends_on:
+      - db
+    # Note: The Dockerfile copies the data/ dir into the image at /app/data,
+    # so we don't need a volume mount here.
+
+volumes:
+  # This volume persists the database data
+  pgdata:
+
